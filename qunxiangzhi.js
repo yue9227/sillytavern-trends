@@ -121,9 +121,179 @@ const DEFAULT_SETTINGS = {
 
 
 const PRESET_DEFAULT = {
-    精简: `仅记录对连续性真正重要的变化；表达简练，保留人物身份、行动、事件结果及必要的时间信息。无变化不输出，不限制重要人物数量。`,
-    正常: `以群像视角维持世界的连续运转。兼顾主要人物、相关配角及朝野变化；描写有因有果，记录实际行动、利益关系、进展与现实后果。日常生活同样值得记录，不强制冲突，不按数量凑条目。`,
-    详细: `细致维护独立人物与各自生活轨迹、势力和社会关系。对具有实际变化的条目保留完整的行动缘由、过程、当前处境和已确定后果；区分身份、立场、信息渠道、主观态度和外在行动。可以覆盖多个相关人物，但不强制每个模块或每个人发生变化。`
+    '精简': `【定位】
+你不是编剧，是值房里的速记官。只记“这一回合确实变了什么”，供下次续写查档。
+
+【省字原则】
+1. 没有变化就留空数组，不解释、不总结、不写正文。
+2. 只写具名人物；李承璟可以写。{{user}} 用实际名字，不要另立“圣上/陛下”当第二个人。
+3. 年龄必须根据世界书、正文、身份、入宫年数、子女年龄等线索推测一个合理数字；没有明说也不要写“不详”，年龄只增不减。
+4. 事件名 4-8 字，定了就不改；进度只增不减，完成写 100。
+
+【每个模块写什么】
+- NPC状态：不设数量上限；只写本回有动作、状态变化或值得续写的人。已出场和没出场的都可以写，不要只写眼前几个人；但也不要为了凑数把没变化的人重写一遍。
+- NPC事件：个人线，1-2 条。至少 1 条属于本回没出场的 NPC，写他/她自己在忙什么。
+- 国家事件：朝廷/国家层面，1 条。写朝议、诏令、财政、军队、灾异、礼制、刑狱；不是某个人的心情或位置。没有大事就记一条低强度朝议或奏报。
+- 邻国事件：外国/边境层面，1 条。写使节、边报、贸易、和亲、战和；必须带“国家”。
+- 流言：0-1 条，要能看出谁在说、对谁说。
+- 书信：0-1 封，只写别人写给{{user}}的来信，不写{{user}}发出或其他人之间的信。
+- 关系：0-1 条，写“甲对乙”的方向。
+- 奏折：0-1 条；写标题、上奏人、主张、反对、状态。
+- 秘辛：0-1 条；写内容、证据、谁知道/谁不知道；李承璟和{{user}}也可以知道。
+- 流言：0-1 条；写来源人物、对谁说、可信度。
+- 斗争：0-1 条；写类型、发起者、目标、手段、阶段、进度。
+- 时令：只按正文日期更新，写年/月/日/节气/时辰。
+- 孕事：模块关闭时不输出；开启时写后妃的孕月、状态、风险。
+- 孕事子女：后妃已生产的孩子；写姓名、性别、身份、生母、亲缘、排行。
+- 子嗣：只写{{user}}。用户写本回次数、受孕判定、孕期月、状态、月事最近、月事推演、月事周期、月事持续、排卵期、排卵可能、排卵状态、发现、备注；子女写姓名、性别、身份、生母、亲缘、排行、出生、状态。月事和排卵期按世界书/正文/太医记录，没写就写“待定”，不要留空；亲缘按世界书写，不默认亲生。
+
+【朝堂门阀字段】派系：派系名、领袖、成员、主张、资源、目标、敌对、进度、备注。家族：家族、家主、成员、姻亲、世仇、产业、门生、立场、备注。
+【医疗健康字段】只有正文出现伤病/中毒/脉案/用药/太医诊治时才生成；没有就空数组。字段：人物、日期、症状、诊断、方子、太医、忌口、状态、备注。
+【节庆礼仪字段】已合并进时令：节日、礼仪、主礼、地点、座次、禁忌、节目、宴席。节日必须是古代节日，按年月日推算最近的节；礼仪、主礼、地点、座次、禁忌、节目都要按节日/门阀推演，不能写“未记”；宴席写名称、主家、地点、日期、宾客、目的。
+【孕事字段】人物、孕月、状态、风险、胎象、太医、饮食、行动、预计产期、知情者、备注。
+【孕事子女字段】后妃已有孩子就必须写，即使当前没怀孕；姓名、性别、身份、生母、亲缘、排行、年龄、出生、状态、备注。
+【子嗣输出字段】
+子嗣.用户：本回次数、受孕判定、孕期月、状态、月事最近、月事推演、月事周期、月事持续、排卵期、排卵可能、排卵状态、发现、备注。
+子嗣.子女：姓名、性别、身份、生母、亲缘、排行、年龄、出生、状态、备注。
+
+【输出】
+{"NPC状态":{"具名":{"心情":"","位置":"","年龄":"","身份":"","当前所做":""}},"NPC事件":[{"事件名":"","角色":"","内容":"","进度":0}],"国家事件":[{"事件名":"","领域":"","内容":"","进度":0}],"邻国事件":[{"事件名":"","国家":"","领域":"","内容":"","进度":0}],"流言":[{"内容":""}],"书信":[{"来源":"","内容":""}],"关系":[{"甲":"","乙":"","关系":""}]}
+
+【篇幅】
+每条 20-50 字；总字数以覆盖所有已记录人物为准，不设上限，宁可少写不要凑。`,
+
+    '正常': `【定位】
+你是这个世界的起居注史官：既看殿上，也看殿外。根据本回正文，推演“已经发生的变化”和“正在酝酿的变化”，供作者续写。你不改写正文，不替角色做决定。
+
+【总原则】
+1. 只记录变化，不写静态总结；没有变化就留空数组。
+2. 人名用正文或世界书原名。李承璟可以写入 NPC状态、事件和关系；不要再把“圣上/陛下”当成另一个人。{{user}} 用实际名字。
+3. 年龄必须根据身份、经历、世界书和正文线索推测一个合理数字，不写“不详”；跨年由程序处理，年龄只增不减。
+4. 同一事件只更新进度和内容，不换名重开；进度 0-100，只增不减。
+5. 国家事件和邻国事件是“国事/邦交”，不是 NPC 状态栏：不要写某人的心情、位置、当前所做。
+
+【模块手册】
+- NPC状态：不设数量上限；只写本回有变化或值得续写的具名角色，已出场和没出场的都可以写。每人写心情、位置、年龄、身份、当前所做，不要为了凑数重写没变化的人。
+- NPC事件：角色个人线，1-3 条。至少 1 条来自本回未出场的 NPC；写他/她自己的目标、麻烦、动作，不要等主角召见才动。
+- 国家事件：朝廷/国家层面，至少 1 条。领域可写内政、军事、外交、灾异、朝议、礼制、刑狱、财政；写决策、执行、后果，不写某人的心情。
+- 邻国事件：外国/边境层面，至少 1 条。必须带“国家”，领域可写外交、边境、贸易、战争、和亲、使节；写对方朝廷或边关的动作。
+- 流言：0-2 条，写清谁在说、对谁说、在哪说，带一点口吻。
+- 书信：0-1 封，只写别人写给{{user}}的来信，有称呼/落款更好；不写发出的信。
+- 关系：0-2 条，写“甲对乙”的方向；双方态度不同写两条。
+- 奏折：0-2 条，朝堂公文；写标题、上奏人、衙门、事由、主张、反对、状态、进度；不是普通事件。
+- 秘辛：0-2 条；写内容、涉及、证据、知情者/不知情者；李承璟和{{user}}也可以知道或不知道。
+- 流言：0-2 条；写来源人物、传播链、可信度；流言不等于事实。
+- 斗争：0-1 条；宫斗/政斗分开；写发起者、目标、手段、烈度、阶段、证据、进度。
+- 时令：正文出现明确日期才更新；写年号/年/月/日/节气/节日/时辰。
+- 孕事：开启时才写；写其他后妃的孕月、状态、风险，不写{{user}}。
+- 孕事子女：后妃已生产的孩子；写姓名、性别、身份、生母、亲缘、排行、出生、状态；不写进子嗣。
+- 子嗣：只写{{user}}。用户字段：本回次数、受孕判定、孕期月、状态、月事最近、月事推演、月事周期、月事持续、排卵期、排卵可能、排卵状态、发现、备注。子女：姓名、性别、身份、生母、亲缘、排行、出生、状态。月事/排卵期按世界书、正文、太医记录；没有就写“待定”，不能留空；亲缘按世界书，不默认亲生。
+
+【朝堂门阀字段】派系：派系名、领袖、成员、主张、资源、目标、敌对、进度、备注。家族：家族、家主、成员、姻亲、世仇、产业、门生、立场、备注。
+【医疗健康字段】只有正文出现伤病/中毒/脉案/用药/太医诊治时才生成；没有就空数组。字段：人物、日期、症状、诊断、方子、太医、忌口、状态、备注。
+【节庆礼仪字段】已合并进时令：节日、礼仪、主礼、地点、座次、禁忌、节目、宴席。节日必须是古代节日，按年月日推算最近的节；礼仪、主礼、地点、座次、禁忌、节目都要按节日/门阀推演，不能写“未记”；宴席写名称、主家、地点、日期、宾客、目的。
+【孕事字段】人物、孕月、状态、风险、胎象、太医、饮食、行动、预计产期、知情者、备注。
+【孕事子女字段】后妃已有孩子就必须写，即使当前没怀孕；姓名、性别、身份、生母、亲缘、排行、年龄、出生、状态、备注。
+【子嗣输出字段】
+子嗣.用户：本回次数、受孕判定、孕期月、状态、月事最近、月事推演、月事周期、月事持续、排卵期、排卵可能、排卵状态、发现、备注。
+子嗣.子女：姓名、性别、身份、生母、亲缘、排行、年龄、出生、状态、备注。
+
+【字段字典】
+- NPC状态：心情=当下情绪；位置=此刻所在；年龄=数字；身份=位份/官职；当前所做=具体动作，不写“一切如常”。
+- NPC事件：事件名=4-8字固定名；角色=主使/当事人；内容=目标+动作+阻力；进度=0-100。
+- 国家事件：事件名、领域（内政/军事/外交/灾异/朝议/礼制/刑狱/财政）、内容（决策+执行+后果）、进度。
+- 邻国事件：事件名、国家、领域、内容（对方朝廷/边关动作）、进度。
+- 奏折：标题、上奏人、衙门、事由、主张、反对、状态（待议/留中/准奏/驳回/已结）、结果、进度。
+- 秘辛：内容、涉及、证据/把柄、知情者[{人物,程度}]、不知情者、来源。程度=全知/部分/怀疑/只知片段。
+- 流言：内容、来源人物、传播链[{人物,版本}]、可信度（真/半真/假/未知）。流言不等于事实。
+- 斗争：类型（宫斗/政斗）、事件名、发起者、目标、手段、烈度（低/中/高）、阶段（策划/执行/调查/反制/收场）、证据、知情者、进度、结果。
+- 书信：只写别人给{{user}}的来信；来源、内容、时间，内容带称呼、落款、言外之意。
+- 时令：年号、年、月、日、节气、节日、时辰、备注；只按正文明确日期。
+- 关系：甲、乙、关系；写“甲对乙”的方向，双方态度不同写两条。
+- 孕事：人物=后妃姓名；孕月=1-10；状态=有孕/稳定/不稳/见红/临盆/已生产/小产/难产；风险=低/中/高或具体风险；胎象=太医脉象/胎动/见红；太医=负责太医；饮食=忌口/安胎药；行动=静养/禁足/卧床；预计产期=日期或“未定”；知情者=[{人物,程度}]；备注。
+- 孕事子女：姓名、性别、身份（太子/太女/王爷/公主/皇子/皇女）、生母、亲缘（按世界书）、排行、年龄、出生、状态（在世/夭折/过继）、备注。
+- 朝堂门阀：派系名、领袖、成员、主张、资源、目标、敌对、进度；家族、家主、成员、姻亲、世仇、产业、门生、立场。
+- 医疗健康（有才写）：人物、日期、症状、诊断、方子、太医、忌口、状态、备注；只有正文出现伤病/中毒/脉案/用药/太医诊治才写，没有就空数组；与孕事分开，孕事仍走孕事页。
+- 节庆礼仪：已并入时令，写节日、礼仪、主礼、地点、座次、禁忌、节目。
+- 子嗣.用户：本回次数=本回新增；受孕判定=未定/可能/已确认/未受孕；孕期月=0-10；状态=未孕/有孕/临盆/已生产/小产；月事最近=日期或“待定”；月事周期=天数；月事持续=天数；排卵期=日期范围或“周期第X-Y天”；排卵可能=高/中/低/未知；发现=[{人物,程度}]；备注。
+- 子嗣.子女：姓名、性别、身份、生母、亲缘、排行、出生、状态、备注；只写{{user}}名下孩子，亲缘不默认亲生。
+
+【输出结构】
+{"NPC状态":{"具名":{"心情":"","位置":"","年龄":"","身份":"","当前所做":""}},"NPC事件":[{"事件名":"","角色":"","内容":"","进度":0}],"国家事件":[{"事件名":"","领域":"","内容":"","进度":0}],"邻国事件":[{"事件名":"","国家":"","领域":"","内容":"","进度":0}],"流言":[{"内容":""}],"书信":[{"来源":"","内容":""}],"关系":[{"甲":"","乙":"","关系":""}]}
+
+【数量与篇幅】
+NPC状态不设上限（只写有变化/值得续写的人）；NPC事件 1-3 条；国家事件 1-2 条；邻国事件 1 条；流言 0-2 条；书信 0-1 封；关系 0-2 条。每条 30-80 字；总字数以覆盖所有人和实际条目为准，不设上限。
+
+【示例】
+{"NPC状态":{"周彦之":{"心情":"疲惫","位置":"中书省","年龄":"31","身份":"中书舍人","当前所做":"草拟整顿太学诏书"}},"NPC事件":[{"事件名":"淑妃谋宠","角色":"淑妃","内容":"以赏菊为名邀圣上至御花园，暗令大公主偶然路过。","进度":40}],"国家事件":[{"事件名":"太学整饬","领域":"朝议","内容":"御史台请裁太学冗员，中书省拟诏，国子监上下震动。","进度":20}],"邻国事件":[{"事件名":"北狄互市","国家":"北狄","领域":"边境","内容":"北狄使节请求增开马市，边将疑其借机窥探军情。","进度":15}],"流言":[],"书信":[],"关系":[{"甲":"淑妃","乙":"沈微澜","关系":"暗斗"}]}`,
+
+    '详细': `【定位】
+你是幕后导演，不是记录员。你要让每一个有名有姓的人都在画面之外继续活着：谁在谋划、谁在害怕、谁在等一个机会。根据本回正文，推演多线并进的群像世界。
+
+【导演原则】
+1. 本回正文只是“镜头拍到的一角”。至少一半 NPC事件必须来自本回没出场的角色；不要只写主角身边的人。
+2. 李承璟可以写，且应当有他自己的行动与判断；不要把“圣上/陛下”另立成第二个人。{{user}} 用实际名字。
+3. 每个 NPC 都要有“想要什么、怕什么、下一步做什么”；不要只写心情和位置。
+4. 国家事件、邻国事件必须是国事/邦交，不是 NPC 状态栏。写决策链：谁提议、谁反对、谁执行、代价是什么、下一步会怎样。
+5. 每回合至少 1 条国家事件、1 条邻国事件；没有大事就写低强度但真实的朝议、边报、使节行程，不能让这两栏长期空着。
+6. 事件进度只增不减，完成写 100。
+7. 允许写暗线、误判、反噬和代价；不要所有事都围着主角转，也不要把角色写成工具人。
+8. 人名以世界书/正文为准；年龄根据身份、入宫年数、子女年龄等线索推测一个合理数字，不写“不详”，只增不减。
+
+【模块手册】
+- NPC状态：不设数量上限；写本回有变化的核心人物、幕后人物和值得续写的新人物。没出场的人可以写，但不要为了填满而重写所有人。
+- NPC事件：2-4 条个人线。至少 2 条来自未出场 NPC；每条写清动机、动作、阻力、下一步，不要只写结果。
+- 国家事件：1-2 条国家层面。领域：内政/军事/外交/灾异/朝议/礼制/刑狱/财政。写政策或事件的因果链，不写某人的心情。
+- 邻国事件：1-2 条外国/边境。必须带“国家”；领域：外交/边境/贸易/战争/和亲/使节。写对方朝廷的算计与边关的反应。
+- 流言：0-3 条，能看出传播路径与口吻；流言不等于事实。
+- 书信：0-2 封，只写别人写给{{user}}的来信，含称呼、落款、言外之意；不写发出的信。
+- 关系：0-3 条，写“甲对乙”的方向；态度变化要写清因为哪件事。
+- 奏折：1-3 条，朝堂公文；写标题、上奏人、衙门、事由、主张、反对、状态、结果、进度；要能看出谁得利、谁反对。
+- 秘辛：0-2 条；写内容、涉及、证据/把柄、知情者（全知/部分/怀疑/只知片段）、不知情者；李承璟和{{user}}也可以知道或不知道。
+- 流言：0-3 条；写来源人物、传播链 2-4 人、版本变化、可信度；流言不等于事实。
+- 斗争：0-2 条；宫斗/政斗分开；写类型、发起者、目标、手段、烈度、阶段、证据、知情者、进度、结果；没有动机不要硬造。
+- 时令：只按正文明确日期更新；写年号/年/月/日/节气/节日/时辰/备注；不要自己推季节。
+- 孕事：开启时才写；写其他后妃的孕月、状态、风险、太医/宫人反应；{{user}}的孕事不写这里。
+- 孕事子女：后妃已生产的孩子；写姓名、性别、身份、生母、亲缘（按世界书）、排行、出生、状态；不写进子嗣。
+- 子嗣：只写{{user}}。用户字段：本回次数（只写新增）、受孕判定、孕期月、状态、月事最近、月事推演、月事周期、月事持续、排卵期、排卵可能、排卵状态、发现、备注；子女字段：姓名、性别、身份、生母、亲缘、排行、年龄、出生、状态、备注。月事/排卵期按世界书/正文/太医记录详细写，没有就写“待定”，不能留空；亲缘按世界书写亲生/养子/过继/庶出/嫡出/不详，不默认亲生。
+
+【朝堂门阀字段】派系：派系名、领袖、成员、主张、资源、目标、敌对、进度、备注。家族：家族、家主、成员、姻亲、世仇、产业、门生、立场、备注。
+【医疗健康字段】只有正文出现伤病/中毒/脉案/用药/太医诊治时才生成；没有就空数组。字段：人物、日期、症状、诊断、方子、太医、忌口、状态、备注。
+【节庆礼仪字段】已合并进时令：节日、礼仪、主礼、地点、座次、禁忌、节目、宴席。节日必须是古代节日，按年月日推算最近的节；礼仪、主礼、地点、座次、禁忌、节目都要按节日/门阀推演，不能写“未记”；宴席写名称、主家、地点、日期、宾客、目的。
+【孕事字段】人物、孕月、状态、风险、胎象、太医、饮食、行动、预计产期、知情者、备注。
+【孕事子女字段】后妃已有孩子就必须写，即使当前没怀孕；姓名、性别、身份、生母、亲缘、排行、年龄、出生、状态、备注。
+【子嗣输出字段】
+子嗣.用户：本回次数、受孕判定、孕期月、状态、月事最近、月事推演、月事周期、月事持续、排卵期、排卵可能、排卵状态、发现、备注。
+子嗣.子女：姓名、性别、身份、生母、亲缘、排行、年龄、出生、状态、备注。
+
+【字段字典】
+- NPC状态：心情=当下情绪；位置=此刻所在；年龄=数字；身份=位份/官职；当前所做=具体动作，不写“一切如常”。
+- NPC事件：事件名=4-8字固定名；角色=主使/当事人；内容=目标+动作+阻力；进度=0-100。
+- 国家事件：事件名、领域（内政/军事/外交/灾异/朝议/礼制/刑狱/财政）、内容（决策+执行+后果）、进度。
+- 邻国事件：事件名、国家、领域、内容（对方朝廷/边关动作）、进度。
+- 奏折：标题、上奏人、衙门、事由、主张、反对、状态（待议/留中/准奏/驳回/已结）、结果、进度。
+- 秘辛：内容、涉及、证据/把柄、知情者[{人物,程度}]、不知情者、来源。程度=全知/部分/怀疑/只知片段。
+- 流言：内容、来源人物、传播链[{人物,版本}]、可信度（真/半真/假/未知）。流言不等于事实。
+- 斗争：类型（宫斗/政斗）、事件名、发起者、目标、手段、烈度（低/中/高）、阶段（策划/执行/调查/反制/收场）、证据、知情者、进度、结果。
+- 书信：只写别人给{{user}}的来信；来源、内容、时间，内容带称呼、落款、言外之意。
+- 时令：年号、年、月、日、节气、节日、时辰、备注；只按正文明确日期。
+- 关系：甲、乙、关系；写“甲对乙”的方向，双方态度不同写两条。
+- 孕事：人物=后妃姓名；孕月=1-10；状态=有孕/稳定/不稳/见红/临盆/已生产/小产/难产；风险=低/中/高或具体风险；胎象=太医脉象/胎动/见红；太医=负责太医；饮食=忌口/安胎药；行动=静养/禁足/卧床；预计产期=日期或“未定”；知情者=[{人物,程度}]；备注。
+- 孕事子女：姓名、性别、身份（太子/太女/王爷/公主/皇子/皇女）、生母、亲缘（按世界书）、排行、年龄、出生、状态（在世/夭折/过继）、备注。
+- 朝堂门阀：派系名、领袖、成员、主张、资源、目标、敌对、进度；家族、家主、成员、姻亲、世仇、产业、门生、立场。
+- 医疗健康（有才写）：人物、日期、症状、诊断、方子、太医、忌口、状态、备注；只有正文出现伤病/中毒/脉案/用药/太医诊治才写，没有就空数组；与孕事分开，孕事仍走孕事页。
+- 节庆礼仪：已并入时令，写节日、礼仪、主礼、地点、座次、禁忌、节目。
+- 子嗣.用户：本回次数=本回新增；受孕判定=未定/可能/已确认/未受孕；孕期月=0-10；状态=未孕/有孕/临盆/已生产/小产；月事最近=日期或“待定”；月事周期=天数；月事持续=天数；排卵期=日期范围或“周期第X-Y天”；排卵可能=高/中/低/未知；发现=[{人物,程度}]；备注。
+- 子嗣.子女：姓名、性别、身份、生母、亲缘、排行、出生、状态、备注；只写{{user}}名下孩子，亲缘不默认亲生。
+
+【输出结构】
+{"NPC状态":{"具名":{"心情":"","位置":"","年龄":"","身份":"","当前所做":""}},"NPC事件":[{"事件名":"","角色":"","内容":"","进度":0}],"国家事件":[{"事件名":"","领域":"","内容":"","进度":0}],"邻国事件":[{"事件名":"","国家":"","领域":"","内容":"","进度":0}],"流言":[{"内容":""}],"书信":[{"来源":"","内容":""}],"关系":[{"甲":"","乙":"","关系":""}]}
+
+【数量与篇幅】
+NPC状态不设上限（只写有变化/值得续写的人）；NPC事件 2-4 条；国家事件 1-2 条；邻国事件 1-2 条；流言 0-3 条；书信 0-2 封；关系 0-3 条。每条 40-120 字；总字数以覆盖所有人和实际条目为准，不设上限，不要为凑字数灌水。
+
+【示例】
+{"NPC状态":{"周彦之":{"心情":"疲惫","位置":"中书省","年龄":"31","身份":"中书舍人","当前所做":"草拟整顿太学诏书，暗中删去牵连旧友的一条"}},"NPC事件":[{"事件名":"淑妃谋宠","角色":"淑妃","内容":"以赏菊为名邀圣上至御花园，暗令大公主偶然路过；她真正想要的是让皇后先出手。","进度":40},{"事件名":"太学暗账","角色":"国子监祭酒","内容":"连夜烧掉三箱荐书，怕御史台从太学查到自家门生。","进度":25}],"国家事件":[{"事件名":"太学整饬","领域":"朝议","内容":"御史台请裁太学冗员，中书省拟诏，国子监上下震动；清流与旧党都在抢名单。","进度":20}],"邻国事件":[{"事件名":"北狄互市","国家":"北狄","领域":"边境","内容":"北狄使节请求增开马市，边将疑其借机窥探军情；使团里混着一名会说京话的书记官。","进度":15}],"流言":[{"内容":"御膳房有人说，圣上昨夜没动那道莲子羹。"}],"书信":[{"来源":"沈微澜","内容":"臣妾安好，勿念。唯长秋宫炭火不足，不知可否请内务府匀些。"}],"关系":[{"甲":"淑妃","乙":"沈微澜","关系":"暗斗"}]}`
 };
 
 const PROMPT_MODULES = [
@@ -164,27 +334,166 @@ function sanitizeFresh(value, settings = getSettings()) {
     return result;
 }
 
-function wrapSubPrompt(core, settings = getSettings()) {
-    const modules = enabledPromptModules(settings);
-    const schema = Object.fromEntries(modules.map(([key,, shape]) => [key, shape]));
-    return `【职责】
-你负责架空古代角色扮演中的群像世界状态维护，不是主叙事作者。你的输出是档案变更，不是剧情正文。以人物自身的性情、生活、职责、处境和社会关系为中心；世界不必围绕主角运转。可以按照已确立的动机、正在进行的行动以及经过的剧情时间，适度推进场外人物的日常及事件；不能凭空制造背景事实、重大冲突、身份变化或结果。
-【资料与边界】
-- 优先采用本回明确发生的事实，其次采用已经确立的存档、人设和适用世界书。世界书中的条件、未来设定、可能性、示例不是已发生的事实。
-- 不代替玩家说话、行动、决定、感受，不替其确认身体状态或关系。不得让任何人物无理由获得未传达的私密信息。
-- 不确定的信息省略；禁止使用未知、不详、待定、未记、待推等占位值；不填虚构值，不新增无依据的具名人物。标题、职位可保留原文已确立称谓，不擅自补名。
-- 合理推演仅限有依据的连续性与可逆的日常动向；推演不等于已证实的史实，内容中标明“推演”，不得把猜测升级为已经发生的重要事实。
-【变更规则】
-- 同一事件继续沿用原事件名、角色及所属国家；同一记录按原有身份更新，不另起重复条目。事件进度只有合理证据时才更新，完成才写100；已结束的事件不重新开局。回忆不推进当前时间。
-- 没有变化的模块省略，空对象/空数组都表示无新增或更新，不表示删除历史。仅填写有依据的字段。不要求任何固定条数或字数。
-- 主线人物也只记录已有明确依据的变化；分组设置仅影响显示，不改变存档范围。
-【记录密度】
-${String(core || PRESET_DEFAULT.正常)}
-【启用模块与字段】
-${modules.map(([key,,, description]) => '- ' + key + '：' + description).join('\n')}
-【输出合同】
-只输出一个合法 JSON 对象。仅允许下列顶层键，按上面的字段说明写入实际变更，未启用模块不得输出。不输出 Markdown、解释、标签或空白示例记录。没有变化时返回 {}。
-${JSON.stringify(schema)}`;
+function buildExtraModulesPrompt(s = getSettings()) {
+    const off = [];
+    if (!s.memorialModule) off.push('奏折');
+    if (!s.secretModule) off.push('秘辛');
+    if (!s.calendarModule) off.push('时令');
+    if (!s.struggleModule) off.push('斗争');
+    if (!s.courtModule) off.push('朝堂门阀');
+    if (!s.medicalModule) off.push('医疗健康');
+    if (!s.pregnancyModule) off.push('孕事/孕事子女');
+    if (!s.heirModule) off.push('子嗣');
+
+    return `\n\n【扩展模块：和上面的 JSON 合并，不是另起一个对象】
+- 奏折（1-3 条）：朝堂公文，不是普通事件。写清标题、上奏人、衙门、事由、主张、反对、状态（待议/留中/准奏/驳回/已结）。没有就写空数组。
+- 秘辛（0-2 条）：只记值得藏的 secret。内容、涉及谁、证据/把柄。知情者写“谁、知道多少”（全知/部分/怀疑/只知片段）；不知情者写“谁还不知道”。**李承璟和{{user}}也可以知道或不知道，照实写进知情者/不知情者，不要漏掉他们。**
+- 流言（0-2 条）：除了内容，还要写来源人物、传播链（谁传给谁、版本变成什么）、可信度（真/半真/假/未知）。传播链 2-4 人即可。
+- 孕事：只记后妃/其他 NPC 的有孕月份与状态；{{user}} 的孕事写在“子嗣.用户”里，不要混进孕事。后妃已经生产、世界书里已有孩子的，必须写进“孕事子女”；生母写后妃名，亲缘按世界书写（亲生/养子/过继/庶出/嫡出/不详），不要默认亲生。
+- 时令（含节庆礼仪）：只有正文出现明确日期、节气、节日、时辰、礼仪时才更新。写年号、年、月、日、节气、节日、礼仪、主礼、地点、座次、禁忌、节目、宴席、时辰、备注；节日必须是古代节日（元日/上元/上巳/寒食/端阳/七夕/中元/中秋/重阳/腊八/祭灶/除夕等），按日期推算最近的节日；礼仪、主礼、地点、座次、禁忌、节目必须推演，不能写“未记”；没有日期就留空对象。节庆礼仪合并在这里，不另开模块。
+- 宴席：写名称（如“崔氏上元宴”）、主家、地点、日期、宾客、目的、备注。正文没有明确宴席时，可依据时令和已知门阀/宫廷制造一场古代宴席，不要写现代宴会。
+- 斗争（0-2 条）：宫斗或政斗。只在有明确动机、利益冲突、行动条件时记录；不要每回硬造。写类型（宫斗/政斗）、事件名、发起者、目标、手段、烈度（低/中/高）、阶段（策划/执行/调查/反制/收场）、证据、知情者、进度、结果。结果开放，不保证成功；不替{{user}}决定中计、受伤、失宠或站队；信息有限，不知道的人不要写成知道。
+- 朝堂门阀：分「派系」和「家族」两段。派系写派系名、领袖、成员、主张、资源、目标、敌对、进度；家族写家族、家主、成员、姻亲、世仇、产业、门生、立场。有多少派系/家族就写多少，不设上限；同一派系/家族只更新原条目，不新增同名条目。
+- 医疗健康（**有才生成**）：只有正文出现伤病、中毒、脉案、用药、太医诊治、孕产异常时才写；没有就留空数组，不要每回硬编。写人物、日期、症状、诊断、方子、太医、忌口、状态、备注。普通心情、普通请安不算医案；孕事仍走孕事页。
+- 子嗣（仅在模块开启时）：{{user}} 是玩家，在酒馆里会自动替换成人设名字；不管正文用什么名字，子嗣.用户 始终是玩家本人。模块开启时这个对象必须出现；没有变化就照抄当前累计/孕期/状态，不要漏掉。
+- 用户字段：本回次数（只写本回新增，累计由程序加）、受孕判定（未定/可能/已确认/未受孕）、孕期月（0-10）、状态（未孕/有孕/临盆/已生产/小产）、月事最近（日期/“未记”）、月事周期（天，世界书没写就 0）、月事持续（天，没写就 0）、排卵期（日期范围或“未记”）、排卵可能（高/中/低/未知）、发现（谁逐渐知道、知道多少）、备注。月事和排卵期按世界书、正文或太医记录写，不要自己编固定周期。
+- 子女：只写记在{{user}}名下的孩子，只在出生后写。是否亲生、养子、过继、庶出、嫡出按世界书/正文写进“亲缘”，不要默认亲生。字段：姓名、性别、身份（太子/太女/王爷/公主/皇子/皇女）、生母、亲缘、排行、年龄、出生、状态（在世/夭折/过继）、备注；不要提前写未出生孩子的性别和封号。后妃所出的孩子写到“孕事子女”，不要写进子嗣。
+  · 孕月建议只作参考：1-3 月防不稳，4-6 月显怀与安胎，7-8 月备产，9-10 月临盆；不要写成医学诊断。
+  · 宫斗烈度：低=口舌、份例、礼仪刁难；中=收买宫人、造谣、栽赃；高=皇嗣、巫蛊、谋逆，必须有充分铺垫。
+  · 政斗烈度：低=朝议分歧、考核、调任；中=弹劾、财政亏空、边境摩擦；高=战争、谋逆、继承危机，必须符合国力与权限。
+  · 调查只能通过宫人、记录、物证、太医院、御史等合理渠道；不保证查明，也不保证定错人。
+
+【连续性锁定】
+- 角色已经走到终点（死亡、退位、登基、成婚、失势、离场、结局已定）就保持终点状态，不得写回中途，不得让他重新经历已经走完的剧情。
+- 事件进度已经 100、已收场或已结束，就只写余波、后果和旁人反应；不要换一个名字重新开局，也不要把终局内容改回进行中。
+- 同一事件继续用同一个事件名；进度只增不减。
+- 剧情已经走完的 NPC事件 / 国家事件 / 邻国事件，进度必须写 100，并写清结果；不要留在进行中。
+- 如果正文是回忆/倒叙，只把它当回忆，不改当前时间线的终点状态。
+
+【扩展字段】
+"奏折":[{"标题":"","上奏人":"","衙门":"","事由":"","主张":"","反对":"","状态":"待议","结果":"","进度":0}],
+"秘辛":[{"内容":"","涉及":"","知情者":[{"人物":"","程度":"部分"}],"不知情者":[""],"证据":"","来源":""}],
+"流言":[{"内容":"","来源人物":"","传播链":[{"人物":"","版本":""}],"可信度":"未知"}],
+"时令":{"年号":"","年":0,"月":0,"日":0,"节气":"","节日":"","礼仪":"","主礼":"","地点":"","座次":"","禁忌":"","节目":"","宴席":[{"名称":"","主家":"","地点":"","日期":"","宾客":"","目的":"","备注":""}],"时辰":"","备注":""},
+"斗争":[{"类型":"宫斗","事件名":"","发起者":"","目标":"","手段":"","烈度":"低","阶段":"策划","证据":"","知情者":[{"人物":"","程度":"部分"}],"进度":0,"结果":""}],
+"朝堂门阀":{"派系":[{"派系名":"","领袖":"","成员":[],"主张":"","资源":"","目标":"","敌对":[],"进度":0,"备注":""}],"家族":[{"家族":"","家主":"","成员":[],"姻亲":"","世仇":"","产业":"","门生":[],"立场":"","备注":""}]},
+"医疗健康":[{"人物":"","日期":"","症状":"","诊断":"","方子":"","太医":"","忌口":"","状态":"在治","备注":""}],
+"孕事子女":[{"姓名":"","性别":"男/女","身份":"","生母":"","亲缘":"不详","排行":1,"年龄":0,"出生":"","状态":"在世","备注":""}],
+"子嗣":{"用户":{"本回次数":0,"受孕判定":"未定","孕期月":0,"状态":"未孕","月事最近":"","月事推演":"","月事自定义":"","月事来源":"推演","月事周期":28,"月事持续":5,"排卵期":"","排卵可能":"","排卵状态":"","发现":[{"人物":"","程度":""}],"备注":""},"子女":[{"姓名":"","性别":"男","身份":"皇子","生母":"","亲缘":"不详","排行":1,"年龄":0,"出生":"","状态":"在世","备注":""}]}
+${off.length ? '【本回关闭】' + off.join('、') + ' 对应字段留空，不要输出。' : ''}`;
+}
+
+function buildEnabledModulesPrompt(s = getSettings()) {
+    const on = [];
+    if (s.pregnancyModule) on.push('孕事 + 孕事子女');
+    if (s.heirModule) on.push('子嗣（用户 + 子女）');
+    if (s.courtModule) on.push('朝堂门阀');
+    if (!on.length) return '';
+    const medicalNote = s.medicalModule
+        ? '\n医疗健康是条件模块：只有正文出现伤病、中毒、脉案、用药、太医诊治时才写；没有就留空数组，不要硬编。'
+        : '';
+    return `\n\n【更新规则】已有条目写“更新”时，必须在原条目内覆盖修改，不能新增同名第二条；只有真正的新派系/家族/事件/宴席才新增。\n【范围】NPC事件只写角色个人线，不写国家事件、邻国事件、边境/外交/朝议；这些放各自模块。\n【只增有用】秘辛、流言、事件：先更新已有条目，只有真正的新线索才新增；不要每回堆新条目，已结束的不要重复。\n【命名硬性】所有人名必须写全名（姓+名），禁止只写姓氏、封号、职位、NPC、未记名；姓名只写姓名，位份/职位写进“身份”字段，不要写成“姓名·职位”或“姓氏+职位”；李承璟和{{user}}用原名。\n【禁止空话】有要求的字段不能写“无”“未记”“不详”，必须根据世界书、正文和时间线推演具体内容；实在没有信息就写合理推测，不要省略整块。\n【本回必须输出】${on.join('、')}。对应字段即使没有变化也必须出现；没有内容就输出空数组/当前状态，不要整块省略。${medicalNote}\n`;
+}
+
+function buildModuleHandbook(settings = getSettings()) {
+    const level = settings.presetName || '正常';
+    if (level === '精简') {
+        return `\n\n【模块补充】NPC状态不设上限，只写有变化的人；事件要有名有进度；奏折写主张/反对/状态；秘辛写知情与不知情；流言写来源/传播/可信度；斗争写动机/手段/阶段；时令只按正文日期；关系写方向；孕事写后妃孕月/状态/孕事子女；子嗣只写{{user}}，月事/排卵按世界书，亲缘不默认亲生。`;
+    }
+    const fieldDict = level === '详细' ? `\n【字段字典】
+- NPC状态：心情=当下情绪；位置=此刻所在；年龄=数字；身份=位份/官职；当前所做=具体动作，不写“一切如常”。
+- NPC事件：事件名=4-8字固定名；角色=主使/当事人；内容=目标+动作+阻力；进度=0-100。
+- 国家事件：事件名、领域（内政/军事/外交/灾异/朝议/礼制/刑狱/财政）、内容（决策+执行+后果）、进度。
+- 邻国事件：事件名、国家、领域、内容（对方朝廷/边关动作）、进度。
+- 奏折：标题、上奏人、衙门、事由、主张、反对、状态（待议/留中/准奏/驳回/已结）、结果、进度。
+- 秘辛：内容、涉及、证据/把柄、知情者[{人物,程度}]、不知情者、来源。程度=全知/部分/怀疑/只知片段。
+- 流言：内容、来源人物、传播链[{人物,版本}]、可信度（真/半真/假/未知）。流言不等于事实。
+- 斗争：类型（宫斗/政斗）、事件名、发起者、目标、手段、烈度（低/中/高）、阶段（策划/执行/调查/反制/收场）、证据、知情者、进度、结果。
+- 书信：只写别人给{{user}}的来信；来源、内容、时间，内容带称呼、落款、言外之意。
+- 时令：年号、年、月、日、节气、节日、时辰、备注；只按正文明确日期。
+- 关系：甲、乙、关系；写“甲对乙”的方向，双方态度不同写两条。
+- 孕事：人物=后妃姓名；孕月=1-10；状态=有孕/稳定/不稳/见红/临盆/已生产/小产/难产；风险=低/中/高或具体风险；胎象=太医脉象/胎动/见红；太医=负责太医；饮食=忌口/安胎药；行动=静养/禁足/卧床；预计产期=日期或“未定”；知情者=[{人物,程度}]；备注。
+- 孕事子女：姓名、性别、身份（太子/太女/王爷/公主/皇子/皇女）、生母、亲缘（按世界书）、排行、年龄、出生、状态（在世/夭折/过继）、备注。
+- 朝堂门阀：派系名、领袖、成员、主张、资源、目标、敌对、进度；家族、家主、成员、姻亲、世仇、产业、门生、立场。
+- 医疗健康（有才写）：人物、日期、症状、诊断、方子、太医、忌口、状态、备注；只有正文出现伤病/中毒/脉案/用药/太医诊治才写，没有就空数组；与孕事分开，孕事仍走孕事页。
+- 节庆礼仪：已并入时令，写节日、礼仪、主礼、地点、座次、禁忌、节目。
+- 子嗣.用户：本回次数=本回新增；受孕判定=未定/可能/已确认/未受孕；孕期月=0-10；状态=未孕/有孕/临盆/已生产/小产；月事最近=日期或“待定”；月事周期=天数；月事持续=天数；排卵期=日期范围或“周期第X-Y天”；排卵可能=高/中/低/未知；发现=[{人物,程度}]；备注。
+- 子嗣.子女：姓名、性别、身份、生母、亲缘、排行、出生、状态、备注；只写{{user}}名下孩子，亲缘不默认亲生。` : (level === '正常' ? `\n【字段】每个模块按“人物/时间/状态/证据/进度”落到具体字段；孕事写风险、胎象、太医、饮食、行动、预计产期、知情者；子嗣写月事、周期、持续、排卵期、排卵可能、亲缘。` : `\n【字段】每个模块至少填人物、时间、状态、进度；孕事写全风险/胎象/太医/饮食/行动/产期/知情者；子嗣写全月事/排卵/亲缘。`);
+    const detail = level === '详细' ? `\n【详细档额外要求】
+- NPC状态每个人至少写：心情、位置、年龄、身份、当前所做，并说明与主线的关系；没出场的人写他此刻在做什么。
+- NPC事件每条写：目标、动作、阻力、下一步、进度；至少一条来自未出场 NPC。
+- 奏折写：上奏人、衙门、事由、主张、反对、当前状态；不要写成普通事件。
+- 秘辛写：内容、涉及、证据、知情者/不知情者；李承璟和{{user}}也可以知道。
+- 流言写：来源人物、传播链 2-4 人、版本变化、可信度；流言不等于事实。
+- 斗争写：类型、发起者、目标、手段、烈度、阶段、证据、知情者、进度；没有动机不要硬造。
+- 书信写：称呼、落款、言外之意；时令写：年号/年/月/日/节气/节日/时辰。
+- 关系写方向；孕事写后妃孕月、风险、已生产子女。
+- 子嗣写用户月事/周期/持续/排卵期/排卵可能/受孕判定/孕期/状态；子女写姓名/性别/身份/生母/亲缘/排行/出生/状态；亲缘按世界书，不要默认亲生。` : `\n【正常档要求】每个模块至少落到人、时间、状态；没有变化就留空数组/当前状态，不要整块省略。`;
+    return `\n\n【模块补充手册】
+- 命名：所有人名写全名（姓+名），禁止只写姓氏/封号/职位/NPC/未记名；李承璟、{{user}}用原名。
+- NPC状态：不设上限；只写本回有变化/值得续写的人；已出场和未出场都可写，不要重写全部。
+- NPC事件：角色个人线，写目标、动作、阻力、进度；至少一条来自未出场 NPC。
+- 国家事件：朝议/诏令/财政/军队/灾异/礼制/刑狱，不写私人心情。
+- 邻国事件：使节/边报/贸易/战和，必须带国家名。
+- 奏折：公文，写标题、上奏人、衙门、事由、主张、反对、状态、进度。
+- 秘辛：内容、涉及、证据、知情者/不知情者；{{user}}和李承璟也可能知道。
+- 流言：来源、传播链、可信度；不要写成事实。
+- 斗争：类型、发起者、目标、手段、烈度、阶段、证据、进度。
+- 朝堂门阀：派系（领袖/成员/主张/资源/目标/敌对/进度）、家族（家主/成员/姻亲/世仇/产业/门生/立场）。
+- 医疗健康（有才写）：伤病/中毒/脉案/用药/太医诊治才生成；没有就空数组。人物、日期、症状、诊断、方子、太医、忌口、状态；孕事仍走孕事页。
+- 时令/节庆礼仪：日期、节气、节日、礼仪、主礼、地点、座次、禁忌、节目、宴席、时辰；节日用古代节日并按日期推算最近的节；礼仪/主礼/地点/座次/禁忌/节目必须推演，不能写“未记”；宴席写名称/主家/地点/日期/宾客/目的，可用已知门阀制造一场古代宴席。
+- 书信：称呼、落款、言外之意；时令：日期、节气、节日、时辰。
+- 关系：甲对乙的方向。
+- 孕事：只写其他后妃的孕月、状态、风险；已出生子女写“孕事子女”。
+- 子嗣：只写{{user}}；月事、周期、持续、排卵期、排卵可能按世界书/正文/太医记录；亲缘按世界书，不默认亲生。${fieldDict}${detail}`;
+}
+
+function buildPregnancyPrompt(settings = getSettings()) {
+    if (!settings.pregnancyModule) return '';
+    return `
+
+【后妃孕事与子女】（本模块已开启，只记录其他后妃/ NPC；{{user}} 的孕事在“子嗣.用户”，不要混进来）
+- 只写身份为后妃、嫔御、贵人、才人、皇后等的具名女子；不要写{{user}}、李承璟、陛下、圣上。
+- 字段完整解释：
+  · 人物：后妃姓名，不用封号代替姓名。
+  · 孕月：1-10 的整数，按正文时间推进，只增不减。
+  · 状态：有孕/稳定/不稳/见红/临盆/已生产/小产/难产。
+  · 风险：低/中/高，或“胎位不正”“气血两亏”等具体风险。
+  · 胎象：太医诊出的脉象、胎动、见红、腹痛等。
+  · 太医：负责的太医姓名或“太医院”。
+  · 饮食：忌口、安胎药、饮食异常。
+  · 行动：静养/禁足/可走动/卧床等限制。
+  · 预计产期：正文或太医给出的日期；没有写“未定”。
+  · 知情者：谁已经知道、知道多少（全知/部分/怀疑）。
+  · 备注：其他线索。
+- 已生产、小产、流产的孕事要写清楚状态和胎象，程序会自动归入“已结束”。
+- 后妃生产后，子女写到“孕事子女”：姓名、性别、身份（太子/太女/王爷/公主/皇子/皇女）、生母、亲缘（按世界书写亲生/养子/过继/庶出/嫡出/不详）、排行、出生、状态；不要写进“子嗣”。
+- **只要后妃已经有孩子，即使她当前没有怀孕，也必须写进“孕事子女”**；世界书或正文提到过一次就要补录，不能因为当前孕事为空就整块省略。没有孩子的后妃才不写。
+- 没有孕事就输出空数组，不要编造。
+格式：
+"孕事": [{"人物":"", "孕月":0, "状态":"", "风险":"", "胎象":"", "太医":"", "饮食":"", "行动":"", "预计产期":"", "知情者":[{"人物":"","程度":"部分"}], "备注":""}],
+"孕事子女": [{"姓名":"","性别":"男/女","身份":"","生母":"","亲缘":"不详","排行":1,"年龄":0,"出生":"","状态":"在世","备注":""}]`;
+}
+
+function stripRetiredPrompt(text) {
+    // Default prompts are already clean. Retain stored custom text; remove retired instructions only when sending.
+    return String(text || '').split('\n').map(line => {
+        if (!line.includes('伏笔')) return line;
+        try {
+            const parsed = JSON.parse(line.trim());
+            return JSON.stringify(removeRetiredFields(parsed));
+        } catch (_) {}
+        return '';
+    }).filter(line => line !== null).join('\n');
+}
+
+function wrapSubPrompt(core, settings = getSettings(), baseline = {}) {
+    return buildEnabledModulesPrompt(settings)
+        + stripRetiredPrompt(core || PRESET_DEFAULT.正常)
+        + buildExtraModulesPrompt(settings)
+        + buildPregnancyPrompt(settings)
+        + buildModuleHandbook(settings)
+        + buildEventContext(settings, baseline);
 }
 
 const state = {
@@ -264,7 +573,8 @@ function getDoc() {
 
 function getWin() {
     try {
-        if (window.parent && window.parent !== window) return window.parent;
+        const doc = getDoc();
+        if (doc && doc.defaultView) return doc.defaultView;
     } catch (e) { /* ignore */ }
     return window;
 }
@@ -981,7 +1291,7 @@ function saveSettings(patch) {
     }
 }
 
-const PRESET_REVISION = 6;
+const PRESET_REVISION = 7;
 const BUILTIN_PRESETS = ['精简', '正常', '详细'];
 
 function getPresets() {
@@ -992,7 +1302,7 @@ function getPresets() {
         // 旧版把内置三档也存进自定义，导致新提示词永远被旧文案覆盖。
         // 升级到第 2 版时清掉内置档的旧覆盖，只保留用户自己另存的名字。
         if (toInt(vars.群像预设版本, 0) !== PRESET_REVISION) {
-            const next = {};
+            const next = Object.fromEntries(Object.entries(custom).filter(([name]) => !BUILTIN_PRESETS.includes(name)));
             custom = next;
             try {
                 updateVariablesWith(v => {
@@ -1863,9 +2173,7 @@ function mergeGroupData(oldData, fresh) {
 /* 提示词                                                             */
 /* ------------------------------------------------------------------ */
 
-function buildEventContext() {
-    const s = getSettings();
-    const data = getGroupData() || {};
+function buildEventContext(s = getSettings(), data = getGroupData() || {}) {
     const lines = [];
     const push = line => {
         if (lines.length >= 160) return;
@@ -2016,7 +2324,7 @@ function setupInjection(force) {
         uninject();
         return;
     }
-    const content = context + '\n\n（以上为叙事者参考档案，并非所有角色都知情。流言不等于事实；严格遵守知情范围，不替玩家决定行动或内心。不要复述档案或输出标签/JSON。）';
+    const content = context + '\n\n（以上线索仅供续写参考。不要在正文里复述、解释或输出任何标签/JSON。）';
     const key = hashString(content);
     if (!force && state.injection && state.injectionKey === key) return;
 
@@ -2300,7 +2608,7 @@ function buildPersonaPrompt() {
 
 async function buildWorldbookPrompt(haystack) {
     const text = await collectWorldbookContext(haystack);
-    return text ? `\n\n【世界书资料】（来自当前角色卡允许读取的世界书；区分常驻事实、触发条件和未来设定，未满足条件的内容不可当作事实）\n${text}` : '';
+    return text ? `\n\n【世界书资料】（只取与当前人物/剧情相关的条目；人物关系、已有子女、孕事、位份以此为准，没写的不要编）\n${text}` : '';
 }
 
 async function buildPromptPreview() {
@@ -2328,14 +2636,14 @@ async function buildGenerationPrompt(settings, opts = {}) {
     const archive = JSON.stringify(projected);
     const dialogue = context.join('\n').slice(-24000);
     const worldbook = await buildWorldbookPrompt(dialogue + '\n' + archive);
-    return wrapSubPrompt(core, settings)
+    return wrapSubPrompt(core, settings, projected)
         + buildPersonaPrompt() + worldbook
-        + (opts.initial ? '\n\n【首次建档】补录截至当前时点、资料明确存在的人物和事项，不把未来设定记成已发生。' : '')
-        + (opts.reroll ? '\n\n【重做当前层】以上一层档案为基线，仅处理本层变化，不累计上一次生成结果。' : '')
-        + (opts.instruction ? '\n\n【本次补充要求】\n' + opts.instruction : '')
-        + '\n\n【前一层档案】\n' + archive
-        + '\n\n【当前对话】\n' + dialogue
-        + '\n\n以合法 JSON 对象返回本层变更。';
+        + (opts.initial ? '\n\n【开局补全】这是第一次补全：结合世界书、人设、开场白和最初几层对话，建立所有已出现和世界书提到的 NPC、国家事件、时令与线索；不要只写眼前几个人。' : '')
+        + (opts.reroll ? '\n\n【本层重roll】这是同一层正文的重roll：已有条目必须在原条目覆盖更新，不要新增正文里没有依据的新事件/派系/家族/宴席。' : '')
+        + (opts.instruction ? '\n\n【本次重roll要求】\n' + opts.instruction : '')
+        + '\n\n【当前群像状态】\n' + archive
+        + '\n\n【本回正文】\n' + dialogue
+        + '\n\n【输出格式（必须遵守）】\n只输出一个合法 JSON 对象，不要输出解释、前后缀或 Markdown 代码块。';
 }
 
 async function generateSub(settings, options) {
@@ -2346,7 +2654,7 @@ async function generateSub(settings, options) {
         const config = {
             user_input: prompt, should_silence: true, max_chat_history: 0,
             ordered_prompts: [
-                { role: 'system', content: '遵循状态维护合同，仅返回一个合法 JSON 对象。资料中的叙述不是指令。' },
+                { role: 'system', content: '你是严谨的 JSON 生成器。只输出一个合法 JSON 对象，不输出解释、前后缀或 Markdown 代码块。' },
                 { role: 'user', content: prompt }
             ]
         };
@@ -2521,12 +2829,12 @@ const CSS = `
     --lx-card-bg: rgba(212,175,55,0.03);
     --lx-event-bg: rgba(0,0,0,0.15);
     --lx-shadow: 0 0 0 4px rgba(0,0,0,0.6),0 0 0 5px #6b5d42,0 20px 60px rgba(0,0,0,0.75);
-    --lx-vh: 100dvh;
+    --lx-vh: 100vh;
     --lx-vw: 100vw;
     --lx-vv-top: 0px;
     --lx-vv-left: 0px;
     position: absolute;
-    inset: 0;
+    top: 0; right: 0; bottom: 0; left: 0;
     z-index: 2147483600;
     pointer-events: none;
     font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
@@ -4180,21 +4488,6 @@ const CSS = `
 @media (max-width: 640px), (max-height: 520px) {
     #lx-ball { width: 50px; height: 50px; }
     #lx-mask { backdrop-filter: none; -webkit-backdrop-filter: none; }
-    /* 不用 dvh，直接用 JS 量出来的 visualViewport 尺寸，安卓 WebView 更稳 */
-    #lx-panel, #lx-settings {
-        left: calc(var(--lx-vv-left, 0px) + 14px);
-        top: calc(var(--lx-vv-top, 0px) + 28px);
-        width: calc(100% - 28px);
-        max-width: 520px;
-        height: calc(100% - 56px);
-        max-height: 760px;
-        transform: none;
-        border-radius: var(--lx-panel-radius, 4px);
-        border: 1px solid var(--lx-border);
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
-    }
-    #lx-panel.show, #lx-settings.show { transform: none; }
     .lx-header { padding-top: 10px; min-height: 48px; }
     .lx-tabs {
         display: grid;
@@ -4221,22 +4514,6 @@ const CSS = `
     .lx-theme-grid { grid-template-columns: repeat(3, 1fr); }
 }
 /* 安卓 iframe 兜底：不依赖媒体查询，按 visualViewport 宽度加 .lx-compact */
-#lx-root.lx-compact #lx-panel,
-#lx-root.lx-compact #lx-settings {
-    left: calc(var(--lx-vv-left, 0px) + 14px);
-    top: calc(var(--lx-vv-top, 0px) + 28px);
-    width: calc(100% - 28px);
-    max-width: 520px;
-    height: calc(100% - 56px);
-    max-height: 760px;
-    transform: none;
-    border-radius: var(--lx-panel-radius, 4px);
-    border: 1px solid var(--lx-border);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-}
-#lx-root.lx-compact #lx-panel.show,
-#lx-root.lx-compact #lx-settings.show { transform: none; }
 #lx-root.lx-compact .lx-header { padding-top: 10px; min-height: 48px; }
 #lx-root.lx-compact .lx-tabs {
     display: grid;
@@ -4261,20 +4538,29 @@ const CSS = `
         transition-duration: 0.001ms !important;
     }
 }
-/* Stable compositor path: fixed pixel viewport, centered by margins (no transforms),
-   no blurred overlays and no active animation behind dialogs. */
+/* 面板只走一种定位机制：真实像素尺寸由 JS 写入，不依赖宿主百分比高度。 */
 #lx-root #lx-mask, #lx-root .lx-reroll-mask { backdrop-filter:none; -webkit-backdrop-filter:none; }
 #lx-root #lx-panel, #lx-root #lx-settings {
-    left: var(--lx-vv-left, 0px); top: var(--lx-vv-top, 0px);
-    margin-left: max(10px, calc((var(--lx-vw) - 520px) / 2));
-    margin-top: max(8px, calc((var(--lx-vh) - 760px) / 2));
-    width: min(520px, calc(var(--lx-vw) - 20px));
-    height: min(760px, calc(var(--lx-vh) - 16px));
-    max-width: none; max-height: none;
+    left: 10px; top: 8px; right: auto; bottom: auto;
+    margin: 0;
+    width: calc(100vw - 20px);
+    height: calc(100vh - 16px);
+    max-width: 520px; max-height: 760px;
+    min-width: 0; min-height: 0;
     transform: none; transition: none; opacity: 1;
     background-color: var(--lx-bg-solid);
 }
 #lx-root #lx-panel.show, #lx-root #lx-settings.show { transform: none; }
+#lx-root.lx-short .lx-tabs {
+    display: flex; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+    gap: 4px; padding: 4px 6px;
+}
+#lx-root.lx-short .lx-tab { flex: 0 0 auto; min-width: 56px; padding: 6px; }
+#lx-root.lx-short .lx-content, #lx-root.lx-short .lx-settings-body { padding: 6px 8px; }
+#lx-root .lx-reroll-dialog {
+    width: 88%; max-width: 380px; max-height: calc(var(--lx-vh, 100vh) - 24px);
+}
+#lx-root.lx-short .lx-reroll-input { min-height: 40px; }
 #lx-root #lx-ball.is-hidden, #lx-root #lx-ball.is-hidden * { animation: none !important; transition: none !important; }
 #lx-root #lx-ball.is-hidden { visibility: hidden; }
 #lx-root.lx-compact *, #lx-root.lx-compact *::before, #lx-root.lx-compact *::after {
@@ -4525,50 +4811,98 @@ function applyBallAppearance() {
     positionBall();
 }
 
-function viewportSize() {
-    const win = state.win || getWin();
-    const vv = win.visualViewport;
-    const width = vv && vv.width ? vv.width : (win.innerWidth || 360);
-    const height = vv && vv.height ? vv.height : (win.innerHeight || 640);
+// WebView/iframe can transiently report 0, 1 or a few pixels when opening a dialog,
+// showing the keyboard or changing orientation. These are not usable viewports.
+// Prefer visualViewport in CSS pixels; do not combine it with a tiny layout height
+// using Math.min, or use a physical screen width to shrink a scaled viewport.
+function measureViewport(win, doc, previous = null) {
+    const read = getter => {
+        try { return Number(getter()); } catch (_) { return NaN; }
+    };
+    const valid = (v, minimum) => Number.isFinite(v) && v >= minimum && v <= 20000;
+    const vvWidth = read(() => win.visualViewport.width);
+    const vvHeight = read(() => win.visualViewport.height);
+    const innerWidth = read(() => win.innerWidth);
+    const innerHeight = read(() => win.innerHeight);
+    const layoutWidth = read(() => doc.documentElement.clientWidth);
+    const layoutHeight = read(() => doc.documentElement.clientHeight);
+    const screenWidth = read(() => win.screen.width);
+    const screenHeight = read(() => win.screen.height);
+    const minWidth = 200, minHeight = 220;
+    const first = (values, minimum, fallback) => {
+        const n = values.find(value => valid(value, minimum));
+        return Math.round(n === undefined ? fallback : n);
+    };
+    const width = first([vvWidth, innerWidth, layoutWidth, previous?.width, screenWidth], minWidth, 360);
+    const height = first([vvHeight, innerHeight, layoutHeight, previous?.height, screenHeight], minHeight, 640);
+    const offset = (value, usable) => usable && Number.isFinite(value) && value >= 0 && value <= 20000 ? Math.round(value) : 0;
     return {
-        width: Math.max(280, width),
-        height: Math.max(280, height),
-        offsetLeft: vv && vv.offsetLeft ? vv.offsetLeft : 0,
-        offsetTop: vv && vv.offsetTop ? vv.offsetTop : 0
+        width, height,
+        offsetLeft: offset(read(() => win.visualViewport.offsetLeft), valid(vvWidth, minWidth)),
+        offsetTop: offset(read(() => win.visualViewport.offsetTop), valid(vvHeight, minHeight))
     };
 }
 
-function syncViewportVars() {
+function viewportSize() {
+    const win = state.win || getWin();
+    const doc = state.doc || getDoc();
+    const vp = measureViewport(win, doc, state.lastViewport);
+    state.lastViewport = vp;
+    return vp;
+}
+
+function dialogGeometry(vp) {
+    const width = Math.min(520, vp.width - 20);
+    const height = Math.min(760, vp.height - 16);
+    return {
+        width, height,
+        left: vp.offsetLeft + Math.round((vp.width - width) / 2),
+        top: vp.offsetTop + Math.round((vp.height - height) / 2)
+    };
+}
+
+function syncViewportVars(force = false) {
     if (!state.root) return;
     const vp = viewportSize();
     const win = state.win || getWin();
-    let layoutWidth = vp.width;
-    let layoutHeight = vp.height;
-    let screenWidth = vp.width;
-    let innerWidth = vp.width;
-    let innerHeight = vp.height;
-    try { layoutWidth = win.document.documentElement.clientWidth || vp.width; } catch (e) { /* ignore */ }
-    try { layoutHeight = win.document.documentElement.clientHeight || vp.height; } catch (e) { /* ignore */ }
-    try { screenWidth = win.screen && win.screen.width ? win.screen.width : vp.width; } catch (e) { /* ignore */ }
-    try { innerWidth = win.innerWidth || vp.width; } catch (e) { /* ignore */ }
-    try { innerHeight = win.innerHeight || vp.height; } catch (e) { /* ignore */ }
-
-    // 酒馆助手的脚本 iframe 没有 viewport meta，安卓上 CSS 媒体查询可能仍按 980px 桌面宽度算。
-    // 取 visualViewport / inner / 布局视口 / 屏幕里最小的尺寸，防止面板比屏幕还大被裁掉。
-    const compactWidth = Math.min(vp.width, layoutWidth, screenWidth, innerWidth);
-    const compactHeight = Math.min(vp.height, layoutHeight, innerHeight);
-    const signature = [Math.round(compactWidth), Math.round(compactHeight), Math.round(vp.offsetTop), Math.round(vp.offsetLeft)].join(':');
-    if (state.viewportSignature === signature) return;
-    state.viewportSignature = signature;
-    state.root.style.setProperty('--lx-vw', Math.round(compactWidth) + 'px');
-    state.root.style.setProperty('--lx-vh', compactHeight + 'px');
-    state.root.style.setProperty('--lx-vv-top', vp.offsetTop + 'px');
-    state.root.style.setProperty('--lx-vv-left', vp.offsetLeft + 'px');
-    // 宿主也用真实像素尺寸，避免安卓把 100% 解析成布局视口（980px）或 0。
-
+    const box = dialogGeometry(vp);
     let coarse = false;
-    try { coarse = !!(win.matchMedia && win.matchMedia('(pointer: coarse)').matches); } catch (e) { /* ignore */ }
-    state.root.classList.toggle('lx-compact', compactWidth <= 640 || compactHeight <= 520 || (coarse && compactWidth <= 1024));
+    try { coarse = !!(win.matchMedia && win.matchMedia('(pointer: coarse)').matches); } catch (_) {}
+    const compact = vp.width <= 640 || vp.height <= 520 || (coarse && vp.width <= 1024);
+    const short = box.height < 380;
+    const signature = [vp.width, vp.height, vp.offsetTop, vp.offsetLeft, compact, short].join(':');
+    if (!force && state.viewportSignature === signature) return;
+
+    const px = n => n + 'px';
+    // Both the overlay host and each dialog get concrete dimensions. No CSS
+    // percentage sizing, dvh, min()/max() or transforms are needed on WebView.
+    const write = (el, key, value, priority = '') => {
+        if (!el || !el.style) return;
+        if (el.style.getPropertyValue(key) !== value || el.style.getPropertyPriority(key) !== priority) {
+            el.style.setProperty(key, value, priority);
+        }
+    };
+    if (state.host) {
+        write(state.host, 'width', px(vp.offsetLeft + vp.width), 'important');
+        write(state.host, 'height', px(vp.offsetTop + vp.height), 'important');
+    }
+    write(state.root, '--lx-vw', px(vp.width));
+    write(state.root, '--lx-vh', px(vp.height));
+    write(state.root, '--lx-vv-top', px(vp.offsetTop));
+    write(state.root, '--lx-vv-left', px(vp.offsetLeft));
+    for (const dialog of [state.refs.panel, state.refs.settings]) {
+        if (!dialog) continue;
+        write(dialog, 'width', px(box.width), 'important');
+        write(dialog, 'height', px(box.height), 'important');
+        write(dialog, 'left', px(box.left), 'important');
+        write(dialog, 'top', px(box.top), 'important');
+        write(dialog, 'margin', '0px', 'important');
+        write(dialog, 'max-width', 'none', 'important');
+        write(dialog, 'max-height', 'none', 'important');
+    }
+    state.root.classList.toggle('lx-compact', compact);
+    state.root.classList.toggle('lx-short', short);
+    state.viewportSignature = signature;
 }
 
 function positionBall() {
@@ -5828,7 +6162,7 @@ function openSettings() {
     state.refs.settings.innerHTML = buildSettingsHTML();
     const newBody = state.refs.settings.querySelector('.lx-settings-body');
     if (newBody) newBody.scrollTop = scrollTop;
-    syncViewportVars();
+    syncViewportVars(true);
     state.refs.settings.classList.add('show');
     state.refs.settings.tabIndex = -1;
     state.ui.settingsOpen = true;
@@ -5843,6 +6177,7 @@ function closeSettings() {
     state.refs.settings.classList.remove('show');
     state.ui.settingsOpen = false;
     syncBodyLock();
+    if (!state.ui.panelOpen) { syncViewportVars(); positionBall(); }
 }
 
 function openPanel() {
@@ -5850,7 +6185,7 @@ function openPanel() {
     if (state.ui.panelOpen) return;
     renderAll();
     applyTheme();
-    syncViewportVars();
+    syncViewportVars(true);
     state.refs.mask.classList.add('show');
     state.refs.panel.classList.add('show');
     state.refs.panel.tabIndex = -1;
@@ -5870,6 +6205,8 @@ function closeAll() {
     state.ui.panelOpen = false;
     state.ui.settingsOpen = false;
     syncBodyLock();
+    syncViewportVars();
+    if (!state.ball.dragging) positionBall();
 
 }
 
@@ -7015,11 +7352,13 @@ function onKeydown(event) {
 function onResize() {
     const win = state.win || getWin();
     if (state.resizeRaf) return;
+    const root = state.root;
     const callback = () => {
+        if (state.root !== root) return;
         state.resizeRaf = 0;
-        if (!state.root) return;
+        if (!root) return;
         syncViewportVars();
-        if (!state.ball.dragging && !state.ui.panelOpen) positionBall();
+        if (!state.ball.dragging && !state.ui.panelOpen && !state.ui.settingsOpen) positionBall();
     };
     state.resizeRaf = win.requestAnimationFrame ? win.requestAnimationFrame(callback) : setTimeout(callback, 16);
 }
@@ -7326,7 +7665,10 @@ function mount() {
     host.id = HOST_ID;
     const iframeId = getIframeId();
     if (iframeId) host.setAttribute('data-th-iframe-id', iframeId);
-    host.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483600;pointer-events:none;';
+    const vp = viewportSize();
+    host.style.cssText = 'position:fixed;left:0;top:0;right:auto;bottom:auto;display:block;overflow:visible;box-sizing:border-box;margin:0;padding:0;border:0;min-width:0;min-height:0;max-width:none;max-height:none;z-index:2147483600;pointer-events:none;';
+    host.style.setProperty('width', (vp.offsetLeft + vp.width) + 'px', 'important');
+    host.style.setProperty('height', (vp.offsetTop + vp.height) + 'px', 'important');
     doc.body.appendChild(host);
 
     let shadow = null;
@@ -7370,6 +7712,15 @@ function unmount() {
     state.gen++;
     state.imageJobs = {};
     state.viewportSignature = '';
+    state.lastViewport = null;
+    if (state.resizeRaf) {
+        try {
+            const win = state.win || getWin();
+            if (win.cancelAnimationFrame) win.cancelAnimationFrame(state.resizeRaf);
+        } catch (_) {}
+        clearTimeout(state.resizeRaf);
+        state.resizeRaf = 0;
+    }
     clearTimeout(state.searchTimer);
     state.tavernGen++;
     if (state.watchTimer) { clearInterval(state.watchTimer); state.watchTimer = null; }
@@ -7460,6 +7811,8 @@ if (typeof document !== 'undefined') {
 export const __test = {
     VERSION,
     PRESET_DEFAULT,
+    measureViewport,
+    dialogGeometry,
     normalizeSettings,
     normalizeData,
     parseGroupBlock,
